@@ -23,13 +23,18 @@ on:
       - ".github/workflows/script-checks.yaml"
 permissions:
   contents: read
+concurrency:
+  group: script-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     name: TypeScript and Biome
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: ./.github/actions/setup-bun
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-bun
       - name: Check types
         run: bun run typecheck
       - name: Check formatting and lint

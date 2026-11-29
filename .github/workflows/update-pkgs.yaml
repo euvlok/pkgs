@@ -3,14 +3,16 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 */8 * * *"
-permissions:
-  contents: write
+permissions: {}
 concurrency:
   group: update-pkgs-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   update-packages:
     name: Update Packages (${{ matrix.platform }})
+    if: github.ref_type == 'branch'
+    permissions:
+      contents: write # Push package and lockfile updates
     runs-on: ${{ matrix.runs-on }}
     strategy:
       max-parallel: 1
@@ -22,17 +24,19 @@ jobs:
             runs-on: macos-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v23
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          github-token: ''
       - name: Configure git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Sync latest branch state
-        run: git pull --rebase origin "${{ github.ref_name }}"
+        run: git pull --rebase origin "$GITHUB_REF"
       - name: Update flake inputs
         run: |
           nix flake update
@@ -41,26 +45,28 @@ jobs:
             git commit -m "flake.lock: update"
           fi
       - name: Update packages
-        uses: ./.github/actions/update-packages
+        uses: $/.github/actions/update-packages
         with:
           platform: ${{ matrix.platform }}
       - name: Push
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |-
           set -euo pipefail
 
-          if git diff --quiet "origin/${{ github.ref_name }}..HEAD"; then
+          if git diff --quiet "refs/remotes/origin/$GITHUB_REF_NAME..HEAD"; then
             printf "::notice::No commits to push\n"
             exit 0
           fi
 
           for i in {1..5}; do
-            if git push origin "HEAD:${{ github.ref_name }}"; then
+            if git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin "HEAD:$GITHUB_REF"; then
               printf "::notice::Successfully pushed changes on attempt %d\n" "$i"
               exit 0
             fi
             printf "::warning::Push failed on attempt %d, retrying...\n" "$i"
-            git pull --rebase origin "${{ github.ref_name }}"
+            git pull --rebase origin "$GITHUB_REF"
             sleep $((5 * i))
           done
 
