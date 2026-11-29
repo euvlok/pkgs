@@ -3,7 +3,7 @@
 {
   description = "EUVlok Packages - overlay for Nixpkgs";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     { self, nixpkgs }:

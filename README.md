@@ -10,11 +10,15 @@ although it can be used by other repos as well too
 ```nix
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     euvlok-pkgs.url = "github:euvlok/pkgs";
+    euvlok-pkgs.inputs.nixpkgs.follows = "nixpkgs";
   };
 }
 ```
+
+Omit `follows` if you want `euvlok-pkgs.legacyPackages` to use this flake's own
+locked Nixpkgs revision instead of yours.
 
 ### Use packages in your configuration
 

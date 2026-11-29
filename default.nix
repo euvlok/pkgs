@@ -6,7 +6,15 @@
 
 {
   system ? builtins.currentSystem,
-  nixpkgsPath ? <nixpkgs>,
+  nixpkgsPath ?
+    let
+      lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+      pin = lock.nodes.${lock.nodes.${lock.root}.inputs.nixpkgs}.locked;
+    in
+    builtins.fetchTarball {
+      url = "https://github.com/${pin.owner}/${pin.repo}/archive/${pin.rev}.tar.gz";
+      sha256 = pin.narHash;
+    },
   crossSystem ? { inherit system; },
   config ? { },
   overlays ? [ ],
