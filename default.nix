@@ -7,13 +7,26 @@
 {
   system ? builtins.currentSystem,
   nixpkgsPath ? <nixpkgs>,
+  crossSystem ? { inherit system; },
+  config ? { },
+  overlays ? [ ],
+  crossOverlays ? [ ],
   ...
 }:
 
 let
-  nixpkgs = import nixpkgsPath { inherit system; };
+  nixpkgs = import nixpkgsPath {
+    inherit
+      system
+      crossSystem
+      config
+      overlays
+      crossOverlays
+      ;
+  };
+  overlay = import ./pkgs/top-level/by-name-overlay.nix {
+    baseDirectory = ./pkgs/by-name;
+    inherit (nixpkgs) lib;
+  };
 in
-import ./pkgs/top-level/default.nix {
-  inherit system nixpkgsPath;
-  inherit (nixpkgs) stdenv;
-}
+nixpkgs.extend overlay
