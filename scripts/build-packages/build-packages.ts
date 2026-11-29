@@ -27,8 +27,7 @@ let
   flake = builtins.getFlake ${nixString(`path:${REPO_ROOT}`)};
   pkgs = builtins.getAttr ${nixString(system)} flake.legacyPackages;
   pkg = builtins.getAttr ${nixString(name)} pkgs;
-  platforms = pkg.meta.platforms or [ ];
-in if platforms == [ ] || builtins.elem ${nixString(system)} platforms then "true" else "false"
+in if pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform pkg then "true" else "false"
 `,
 			],
 			{
@@ -39,10 +38,7 @@ in if platforms == [ ] || builtins.elem ${nixString(system)} platforms then "tru
 			},
 		);
 		if (result.stdout.trim() === "true") return true;
-		gha(
-			"notice",
-			`Skipping ${name} on ${system} because meta.platforms does not include this system`,
-		);
+		gha("notice", `Skipping ${name} because it is not supported on ${system}`);
 		return false;
 	});
 	if (!supported.length) {

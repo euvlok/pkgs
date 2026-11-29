@@ -44,6 +44,15 @@ let
     doInstallCheck = true;
     versionCheckProgram = "${placeholder "out"}/bin/t3";
     versionCheckProgramArg = "--version";
+
+    # The Electron app and bundled provider CLIs support fewer hosts than Node.js
+    meta = previousAttrs.meta // {
+      platforms = [
+        "aarch64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+    };
   });
 in
 (t3code.override { t3code-unwrapped = unwrapped; }).overrideAttrs (previousAttrs: {
