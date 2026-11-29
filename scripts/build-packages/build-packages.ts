@@ -19,7 +19,6 @@ export function main(): void {
 			[
 				"nix",
 				"eval",
-				"--accept-flake-config",
 				"--impure",
 				"--raw",
 				"--expr",
@@ -58,7 +57,6 @@ in if platforms == [ ] || builtins.elem ${nixString(system)} platforms then "tru
 		[
 			"nix",
 			"build",
-			"--accept-flake-config",
 			"--impure",
 			"--keep-going",
 			"--print-build-logs",

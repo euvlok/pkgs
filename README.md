@@ -5,26 +5,6 @@ although it can be used by other repos as well too
 
 ## Usage
 
-### Binary cache
-
-This flake advertises the public `eupkgs` Cachix cache through `nixConfig`:
-
-```nix
-extra-substituters = [ "https://eupkgs.cachix.org" ];
-extra-trusted-public-keys = [
-  "eupkgs.cachix.org-1:V9Y0HdASNNSU9U6EkXhR1j85bZGRtNgW7wSyTiQrwGU="
-];
-```
-
-Accept the flake configuration when Nix prompts to download prebuilt packages
-from Cachix instead of building them locally. For non-interactive use, pass
-`--accept-flake-config`. Multi-user Nix installations may require a trusted
-administrator to add the same substituter and public key system-wide.
-
-GitHub Actions pulls from this cache for all checks. Builds on `master` and
-manually dispatched builds also push successful results using the repository's
-`CACHIX_AUTH_TOKEN`; pull requests remain read-only.
-
 ### Add as a flake input
 
 ```nix
@@ -77,10 +57,8 @@ unless you explicitly want this flake's pinned nixpkgs.
       system = "x86_64-linux";
       modules = [
         {
-          environment.systemPackages = with euvlok-pkgs.legacyPackages.x86_64-linux; [
-            helium-browser
-            yt-dlp
-          ];
+          environment.systemPackages = with euvlok-pkgs.legacyPackages.x86_64-linux;
+            [ helium-browser yt-dlp ];
         }
       ];
     };

@@ -11,11 +11,7 @@ const INFRA_FILES = new Set([
 	"package.json",
 	"bun.lock",
 ]);
-const INFRA_PREFIXES = [
-	".github/actions/setup-nix/",
-	".github/actions/setup-bun/",
-	"scripts/",
-];
+const INFRA_PREFIXES = [".github/actions/setup-bun/", "scripts/"];
 const ZERO_SHA = "0".repeat(40);
 
 export function gitDiffFiles(base: string, head: string): string[] {

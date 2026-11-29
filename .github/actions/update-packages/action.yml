@@ -24,4 +24,4 @@ runs:
       env:
         PLATFORM: ${{ inputs.platform }}
         GITHUB_TOKEN: ${{ github.token }}
-      run: nix run --accept-flake-config --impure .#update -- all
+      run: nix run --impure .#update -- all
