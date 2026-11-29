@@ -58,7 +58,7 @@ stdenvNoCC.mkDerivation {
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
-    cp -R ${nodeModules}/node_modules node_modules
+    ln -s ${nodeModules}/node_modules node_modules
     bun run build
     runHook postBuild
   '';
@@ -69,7 +69,6 @@ stdenvNoCC.mkDerivation {
     for command in update status gen-pkg-table changed-packages build-packages; do
       cat > "$out/bin/$command" <<SCRIPT
     #!${stdenvNoCC.shell}
-    export EUPKGS_REPO_ROOT="\''${EUPKGS_REPO_ROOT:-\$PWD}"
     export PATH="${
       lib.makeBinPath [
         bun

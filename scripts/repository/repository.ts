@@ -4,20 +4,20 @@ import { dirname, join, resolve } from "node:path";
 function repositoryRoot(): string {
 	if (process.env.EUPKGS_REPO_ROOT)
 		return resolve(process.env.EUPKGS_REPO_ROOT);
-	let candidate = import.meta.dir;
-	while (true) {
-		if (
-			existsSync(join(candidate, "flake.nix")) &&
-			existsSync(join(candidate, "pkgs", "by-name"))
-		)
-			return candidate;
-		const parent = dirname(candidate);
-		if (parent === candidate)
-			throw new Error(
-				"Could not find the eupkgs checkout; set EUPKGS_REPO_ROOT",
-			);
-		candidate = parent;
+	for (const start of [import.meta.dir, process.cwd()]) {
+		let candidate = start;
+		while (true) {
+			if (
+				existsSync(join(candidate, "flake.nix")) &&
+				existsSync(join(candidate, "pkgs", "by-name"))
+			)
+				return candidate;
+			const parent = dirname(candidate);
+			if (parent === candidate) break;
+			candidate = parent;
+		}
 	}
+	throw new Error("Could not find the eupkgs checkout; set EUPKGS_REPO_ROOT");
 }
 
 export const REPO_ROOT = repositoryRoot();
