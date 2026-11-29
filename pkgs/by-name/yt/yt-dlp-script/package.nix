@@ -5,21 +5,20 @@
   bashNonInteractive,
   cacert,
   coreutils,
-  ffmpeg,
+  ffmpeg-headless,
   jq,
-  python3Packages,
   shellcheck,
   yt-dlp,
 }:
 let
   runtimePath = lib.makeBinPath [
     coreutils
-    ffmpeg
+    ffmpeg-headless
     jq
     yt-dlp
   ];
 in
-runCommand "yt-dlp-script"
+runCommand "yt-dlp-script-${yt-dlp.version}"
   {
     version = yt-dlp.version;
     nativeBuildInputs = [
@@ -45,7 +44,5 @@ runCommand "yt-dlp-script"
       --add-flags "${./yt-dlp-script.sh}" \
       --set YT_DLP_SCRIPT_NAME "yt-dlp-script" \
       --set YT_DLP_SCRIPT_PATH "${runtimePath}" \
-      --set SSL_CERT_FILE "${cacert}/etc/ssl/certs/ca-bundle.crt" \
-      --prefix PYTHONPATH : "${python3Packages.makePythonPath [ python3Packages.secretstorage ]}" \
-      --prefix PATH : "${runtimePath}"
+      --set SSL_CERT_FILE "${cacert}/etc/ssl/certs/ca-bundle.crt"
   ''
