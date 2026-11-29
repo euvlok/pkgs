@@ -22,7 +22,6 @@ let
     pname = "mcp";
     version = mcpSdkVersion;
     pyproject = true;
-    strictDeps = true;
 
     src = fetchFromGitHub {
       owner = "modelcontextprotocol";
@@ -77,8 +76,6 @@ python313Packages.buildPythonApplication {
   pname = "ghidra-mcp-bridge";
   version = packageVersion;
   pyproject = true;
-  strictDeps = true;
-  __structuredAttrs = true;
 
   inherit src;
 
