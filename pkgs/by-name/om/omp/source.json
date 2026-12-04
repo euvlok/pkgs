@@ -1,0 +1,17 @@
+{
+  "version": "19.4.3",
+  "platforms": {
+    "aarch64-darwin": {
+      "asset": "omp-darwin-arm64",
+      "sha256": "a2ed6dedfee33a6d35e56218eeca05f23c226658d6f6da0356ee13a56eaae7be"
+    },
+    "aarch64-linux": {
+      "asset": "omp-linux-arm64",
+      "sha256": "dde2d414abe6c126945ad2d8fe7c453563f672eeef2b6c837d8af0f8655a4a5c"
+    },
+    "x86_64-linux": {
+      "asset": "omp-linux-x64",
+      "sha256": "ea713a087e5627cc4aecfba4385e6a47c8f428df85cf1ba61a8ec103e2f7388d"
+    }
+  }
+}
