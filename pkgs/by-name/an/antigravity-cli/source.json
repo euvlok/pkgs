@@ -1,36 +1,36 @@
 {
-  "version": "1.5.25",
+  "version": "1.5.26",
   "platforms": {
     "aarch64-darwin": {
       "libSystem": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/darwin-arm/cli_mac_arm64.tar.gz",
-        "hash": "sha512:e007426b67a3fbff14bd954c1061cb839b3229562731a5a4968448bddcf4a68c0d6d55e5ed6de0bbf049673e31a4fd3b50522848b6e0c142996ed79352c2e40a"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/darwin-arm/cli_mac_arm64.tar.gz",
+        "hash": "sha512:e0aba2f3a1215aa90ea2686425cb1cff84d4a6d056e71d05885324358c9668ba3663802ea96cf2d69fc644862b0c3760ca7ddd1157440c046afcdb630ce0cc5c"
       }
     },
     "aarch64-linux": {
       "glibc": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/linux-arm/cli_linux_arm64.tar.gz",
-        "hash": "sha512:dc0b974affde9623b159eec34d72fd48f0d220538a7fa60c68ff78615e65b732a3e02069f0c46c3c7d25493a19f9a6da6fe60dd71d35dc3eb1dc5718b747d446"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/linux-arm/cli_linux_arm64.tar.gz",
+        "hash": "sha512:1e362dd1f665d880344c00bc5bb8a17c3cbcb0c060d62b5450cfcaeb5990231bfa9e32c998cafbb9f83982c11850328e6cfd526f5809efe6f4548838c7ec3823"
       },
       "musl": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/linux-arm-musl/cli_linux_arm64_musl.tar.gz",
-        "hash": "sha512:cb8e95157889f8b38b32eaa75b530473e602cdc800b7026ca30aae31fe3acd0ccfe7ad4f77f682350455f9507756811fe83d6835e7198eb89109cef1bf250195"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/linux-arm-musl/cli_linux_arm64_musl.tar.gz",
+        "hash": "sha512:31af1fe5bf21b20b87b5aefbcc9b54f5a7fe1158293a38a92aecf8b819999c670be976879f28dfafca87fb630e327d75255f1e64cff6e5667ee5b6eb927a9f2c"
       }
     },
     "x86_64-darwin": {
       "libSystem": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/darwin-x64/cli_mac_x64.tar.gz",
-        "hash": "sha512:243220c0275aa4349300cbbe9e59da3ed0eb60c753d0acaada777aa5bfe5862a03cc883df19e2cd126ed3e537d10faf1d38681ec61cb0e4edf278fb6300ccac5"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/darwin-x64/cli_mac_x64.tar.gz",
+        "hash": "sha512:b6ae04c0ecc2a4550aeb97a391f3221ce870b1db7a6c877a260c0f3b63498ae389e7b0a1faeba48af6229292db24fb32194933d98b2ae42481486af8180e224a"
       }
     },
     "x86_64-linux": {
       "glibc": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/linux-x64/cli_linux_x64.tar.gz",
-        "hash": "sha512:b14aeb6be86ba4111ed327e18c6b7b624bb17d34dbf9d72b9e3abb77af7caf1108a45fe6f480764f1e95adeb684bc4112642bc0ce4d5a7637a6eef74edf85e0a"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/linux-x64/cli_linux_x64.tar.gz",
+        "hash": "sha512:1f12e3322c3c827f7f45b79ae9f7da8a47198f6165ec1d18930fff27143ddee8401c976e0af2139a8bf97e70adb052654bff19fd35061eca4540651802ad4f8a"
       },
       "musl": {
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.25-4542227695927296/linux-x64-musl/cli_linux_x64_musl.tar.gz",
-        "hash": "sha512:2b61481376d21aae1bd1f940b23b10a84aa7c123e7fd6c07983b9de1899969eabdc1a19a480d4aa94a30eed02ab7f4a6eefae5922c67f486aea93fb8b5f8820a"
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.26-4979269173116928/linux-x64-musl/cli_linux_x64_musl.tar.gz",
+        "hash": "sha512:28e6ea797f9e45560782343824f555d72d69f78dbbaac5b8d4642c5d06ad886a24dbacee27ab6e2b550e2bb960a5710758aa86733a0af739756299f53453b2d6"
       }
     }
   }
