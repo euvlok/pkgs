@@ -1,12 +1,12 @@
 {
   lib,
-  llvmPackages_22,
+  llvmPackages_23,
   makeWrapper,
   stdenvNoCC,
 }:
 
 let
-  lldb = llvmPackages_22.lldb;
+  lldb = llvmPackages_23.lldb;
 in
 stdenvNoCC.mkDerivation {
   pname = "lldb-mcp-launcher";
