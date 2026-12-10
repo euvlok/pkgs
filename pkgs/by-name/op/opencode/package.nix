@@ -26,6 +26,14 @@ opencode.overrideAttrs (
       node_modules = prevAttrs.node_modules.overrideAttrs {
         outputHash = sources.nodeModulesHash;
       };
+      # Use the ripgrep on the wrapper's PATH instead of downloading one
+      buildPhase =
+        builtins.replaceStrings
+          [ "--single --skip-install\n" ]
+          [
+            "--single --skip-install --skip-ripgrep\n"
+          ]
+          prevAttrs.buildPhase;
     }
   // {
     passthru = (prevAttrs.passthru or { }) // {
