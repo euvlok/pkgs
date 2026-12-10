@@ -1,5 +1,6 @@
 {
-	"version": "0.1.11",
-	"srcHash": "sha256-oI8gyTWFgtTmVK+0cVQaEcfO8EzxUUOW5s8JFG/z/U8=",
-	"nodeModulesHash": "sha256-s/vm8Ox4o/AYpNC/amYP1KFWwh7SY5bCmVBuIJn9f/c="
+	"version": "0.1.15",
+	"srcHash": "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=",
+	"nodeModulesHash": "sha256-lBATfzPI5f/e/SMxxrvduwujDsrkAiJpZXd9LsOHuQQ=",
+	"resourceMonitorCargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk="
 }

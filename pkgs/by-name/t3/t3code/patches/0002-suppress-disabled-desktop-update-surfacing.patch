@@ -1,7 +1,7 @@
 diff --git a/apps/desktop/src/window/DesktopApplicationMenu.ts b/apps/desktop/src/window/DesktopApplicationMenu.ts
 --- a/apps/desktop/src/window/DesktopApplicationMenu.ts
 +++ b/apps/desktop/src/window/DesktopApplicationMenu.ts
-@@ -170,6 +170,7 @@
+@@ -174,6 +174,7 @@
    const environment = yield* DesktopEnvironment.DesktopEnvironment;
    const electronApp = yield* ElectronApp.ElectronApp;
    const clientSettings = yield* Effect.serviceOption(DesktopClientSettings.DesktopClientSettings);
@@ -9,15 +9,15 @@ diff --git a/apps/desktop/src/window/DesktopApplicationMenu.ts b/apps/desktop/sr
    const context = yield* Effect.context<DesktopApplicationMenuRuntimeServices>();
    const runPromise = Effect.runPromiseWith(context);
    const runFork = Effect.runForkWith(context);
-@@ -191,6 +192,7 @@
-   };
- 
-   const configure = Effect.gen(function* () {
-+    const showUpdateItems = Option.isNone(yield* updates.disabledReason);
+@@ -199,6 +200,7 @@
      const checkForUpdatesClick = () => {
        runMenuEffect("check-for-updates", handleCheckForUpdatesMenuClick);
      };
-@@ -222,8 +224,9 @@
++    const showUpdateItems = Option.isNone(yield* updates.disabledReason);
+     const settingsClick = () => {
+       runMenuEffect("open-settings", dispatchMenuAction("open-settings"));
+     };
+@@ -233,8 +235,9 @@
            {
              label: m(msg("Check for Updates...")),
              click: checkForUpdatesClick,
@@ -28,18 +28,18 @@ diff --git a/apps/desktop/src/window/DesktopApplicationMenu.ts b/apps/desktop/sr
            {
              label: m(msg("Settings...")),
              accelerator: "CmdOrCtrl+,",
-@@ -394,6 +397,7 @@
+@@ -405,6 +408,7 @@
        },
        {
          role: "help",
 +        visible: showUpdateItems,
-         label: m(msg("Help", { $context: "menu bar title" })),
+         label: m(msg({ context: "menu bar title" })`Help`),
          submenu: [
            {
 diff --git a/apps/web/src/components/desktopUpdate.logic.ts b/apps/web/src/components/desktopUpdate.logic.ts
 --- a/apps/web/src/components/desktopUpdate.logic.ts
 +++ b/apps/web/src/components/desktopUpdate.logic.ts
-@@ -69,7 +69,7 @@
+@@ -74,7 +74,7 @@
  }
  
  export function shouldShowArm64IntelBuildWarning(state: DesktopUpdateState | null): boolean {
@@ -51,7 +51,7 @@ diff --git a/apps/web/src/components/desktopUpdate.logic.ts b/apps/web/src/compo
 diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
 --- a/apps/web/src/components/settings/SettingsPanels.tsx
 +++ b/apps/web/src/components/settings/SettingsPanels.tsx
-@@ -185,6 +185,7 @@
+@@ -197,6 +197,7 @@
    const checkProviderUpdates = useCheckProviderUpdates();
  
    const hasDesktopBridge = typeof window !== "undefined" && Boolean(window.desktopBridge);
@@ -59,7 +59,7 @@ diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/
    const selectedUpdateChannel = updateState?.channel ?? "latest";
    // The desktop updates this machine, whose policy the primary environment reports.
    const primaryPolicy = usePrimaryManagedPolicy();
-@@ -215,9 +216,16 @@
+@@ -227,9 +228,16 @@
          ),
      ).length;
  
@@ -77,12 +77,12 @@ diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/
  
      const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
  
-@@ -332,11 +340,11 @@
+@@ -354,11 +362,11 @@
        <SettingsRow
          id={setting("app-version").id}
          title={<AboutVersionTitle />}
 -        description={description}
-+        description={appUpdatesEnabled ? description : gt("Current version of the application.")}
++        description={appUpdatesEnabled ? description : gt`Current version of the application.`}
          managed={updatesDenial}
 -        control={
 +        control={appUpdatesEnabled ? (
@@ -91,7 +91,7 @@ diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/
                render={
                  <Button
                    size="sm"
-@@ -350,9 +358,9 @@
+@@ -372,9 +380,9 @@
              />
              {buttonTooltip ? <TooltipPopup>{buttonTooltip}</TooltipPopup> : null}
            </Tooltip>
@@ -103,18 +103,15 @@ diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/
          <SettingsRow
            {...setting("update-track")}
            description={
-@@ -390,9 +398,11 @@
+@@ -414,7 +422,9 @@
                  </Button>
                </>
-             ) : (
--              gt(
--                "Switches this app and every connected machine whose database the target release supports.",
--              )
-+              appUpdatesEnabled
-+                ? gt(
-+                    "Switches this app and every connected machine whose database the target release supports.",
-+                  )
-+                : gt("Switches connected machines whose databases the target release supports.")
+-            ) : (
+-              gt`Switches this app and every connected machine whose database the target release supports.`
++            ) : appUpdatesEnabled ? (
++              gt`Switches this app and every connected machine whose database the target release supports.`
++            ) : (
++              gt`Switches connected machines whose databases the target release supports.`
              )
            }
            managed={updatesDenial}
