@@ -1,6 +1,35 @@
 {
-	"version": "0.1.16-nightly.20261211.6042",
-	"srcHash": "sha256-by6HQt4tWplftE0cqn7DwNJoo/mIz7WJrZsHzLP8+UU=",
-	"nodeModulesHash": "sha256-lBATfzPI5f/e/SMxxrvduwujDsrkAiJpZXd9LsOHuQQ=",
-	"resourceMonitorCargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk="
+  "version": "0.1.17-nightly.20261218.6418",
+  "platforms": {
+    "aarch64-darwin": {
+      "cli": {
+        "asset": "t3-0.1.17-nightly.20261218.6418-darwin-arm64.tar.gz",
+        "sha256": "9542048f7c80f0b416879285258f312e6943a8952623cdfbd8d608b616dfd067"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.17-nightly.20261218.6418-arm64.zip",
+        "sha256": "92d7e05bce94fd09a898176c61c2dc0e5cd35e317b7ddd16af5b0da8d55f7aa0"
+      }
+    },
+    "aarch64-linux": {
+      "cli": {
+        "asset": "t3-0.1.17-nightly.20261218.6418-linux-arm64.tar.gz",
+        "sha256": "b37045a9e417f56b039bd13c7fadfd9acf8872aa44b0e70b661476cc86fbdc9f"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.17-nightly.20261218.6418-arm64.deb",
+        "sha256": "2dbbb8f3a8822718cdf906049d9f015296ab9e3471ed13202632b4a10005d69f"
+      }
+    },
+    "x86_64-linux": {
+      "cli": {
+        "asset": "t3-0.1.17-nightly.20261218.6418-linux-x64.tar.gz",
+        "sha256": "15991037e89495a07db236176901b1616560eceb59de92026c17bd9536309565"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.17-nightly.20261218.6418-amd64.deb",
+        "sha256": "964b5640b487397b2fe94b4db7f39aff138cf20b0008d3719c0564f17b8f16b7"
+      }
+    }
+  }
 }

@@ -1,6 +1,35 @@
 {
-	"version": "0.1.15",
-	"srcHash": "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=",
-	"nodeModulesHash": "sha256-lBATfzPI5f/e/SMxxrvduwujDsrkAiJpZXd9LsOHuQQ=",
-	"resourceMonitorCargoHash": "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk="
+  "version": "0.1.16",
+  "platforms": {
+    "aarch64-darwin": {
+      "cli": {
+        "asset": "t3-0.1.16-darwin-arm64.tar.gz",
+        "sha256": "a9cb55a39c98e7d135e966edccc222a08c7ddba23c950e6730a3e045efd714b1"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.16-arm64.zip",
+        "sha256": "872a5a8b8349c1dca75fa4fc1e03ec0ea113a4daa5bd78e504fcf135248d991a"
+      }
+    },
+    "aarch64-linux": {
+      "cli": {
+        "asset": "t3-0.1.16-linux-arm64.tar.gz",
+        "sha256": "44663d582c950774ef9fb1507349d96102dd3e71f5b728a88e20acf67b447c04"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.16-arm64.deb",
+        "sha256": "8d07e211d4c777689455994c23e0ec146b27d56ab443ed2c314d9d7436922492"
+      }
+    },
+    "x86_64-linux": {
+      "cli": {
+        "asset": "t3-0.1.16-linux-x64.tar.gz",
+        "sha256": "f1ba7ef3a640126cfdffd328e2ddbc3d634aa251189889f10b2242a481d413ca"
+      },
+      "desktop": {
+        "asset": "T3-Code-0.1.16-amd64.deb",
+        "sha256": "fc49ad36be5d7d101bf8ef78ef0bb34ac64593d3222f21379a828e0f43a278ba"
+      }
+    }
+  }
 }
