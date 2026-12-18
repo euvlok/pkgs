@@ -1,7 +1,7 @@
 {
-  callPackage,
   fetchurl,
   lib,
+  nix-update-script,
   vscode-utils,
 }:
 
@@ -13,8 +13,8 @@ vscode-utils.buildVscodeExtension {
   inherit (source) version;
 
   src = fetchurl {
-    url = "https://github.com/cline/cline/releases/download/v${source.version}/${source.asset}";
-    inherit (source) sha256;
+    url = "https://github.com/cline/cline/releases/download/v${source.version}/cline-${source.version}.vsix";
+    inherit (source) hash;
   };
 
   vscodeExtPublisher = "saoudrizwan";
@@ -22,12 +22,16 @@ vscode-utils.buildVscodeExtension {
   vscodeExtUniqueId = "saoudrizwan.claude-dev";
 
   passthru = {
-    updateScript = lib.getExe (
-      callPackage ../../../github-release-update.nix {
-        pname = "cline-ai";
-        repo = "cline/cline";
-      }
-    );
+    updateScript = nix-update-script {
+      extraArgs = [
+        # Keep full tags so SDK releases like sdk/sdk/v0.2.3 cannot match
+        "--use-github-releases"
+        "--github-releases-limit=100"
+        "--version-regex=^v([0-9]+[.][0-9]+[.][0-9]+)$"
+        "--override-filename"
+        (toString ./source.json)
+      ];
+    };
     upstreamVersion = source.version;
   };
 
