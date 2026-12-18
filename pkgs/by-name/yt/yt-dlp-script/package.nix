@@ -25,7 +25,13 @@ runCommand "yt-dlp-script-${yt-dlp.version}"
       makeWrapper
       shellcheck
     ];
-    passthru.upstreamVersion = yt-dlp.version;
+    passthru = {
+      upstreamVersion = yt-dlp.version;
+      updateScript = {
+        attrPath = "yt-dlp";
+        command = yt-dlp.updateScript;
+      };
+    };
     meta = {
       description = "yt-dlp download helper script";
       homepage = "https://github.com/euvlok/eupkgs";
