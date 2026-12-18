@@ -5,7 +5,7 @@ on:
       - ".github/workflows/**"
       - ".github/actions/**"
   push:
-    branches: [master, "renovate/**"]
+    branches: [master]
     paths: *paths
 permissions:
   contents: read

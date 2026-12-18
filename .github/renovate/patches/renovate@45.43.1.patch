@@ -1,0 +1,142 @@
+diff --git a/dist/modules/platform/github/index.js b/dist/modules/platform/github/index.js
+--- a/dist/modules/platform/github/index.js
++++ b/dist/modules/platform/github/index.js
+@@ -361,7 +361,10 @@
+ 		else if (repo.rebaseMergeAllowed) config.mergeMethod = "rebase";
+ 		else logger.debug("Could not find allowed merge methods for repo");
+ 		config.autoMergeAllowed = repo.autoMergeAllowed;
+-		config.hasIssuesEnabled = repo.hasIssuesEnabled;
++		// We never want Renovate to create PRs or issues under any circumstances
++		// Updates must only become commits on top of master, even if GitHub settings change
++		config.hasIssuesEnabled = false;
++		config.hasPullRequestsEnabled = false;
+ 		config.hasVulnerabilityAlertsEnabled = repo.hasVulnerabilityAlertsEnabled;
+ 		config.mergeQueueEnabled[config.defaultBranch] = isNonEmptyObject(repo.mergeQueue);
+ 		const recentIssues = GithubIssue.array().catch([]).parse(res?.data?.repository?.issues?.nodes);
+@@ -547,6 +550,7 @@
+ 	}
+ }
+ async function getPr(prNo, refreshCache = false) {
++	if (config.hasPullRequestsEnabled === false) return null;
+ 	if (!prNo) return null;
+ 	if (refreshCache) return fetchPr(prNo);
+ 	const pr = (await getPrList()).find(({ number }) => number === prNo) ?? null;
+@@ -562,6 +566,8 @@
+ 	return state === desiredState;
+ }
+ async function getPrList() {
++	// Disabled PRs return 404; branch automerge does not need their history
++	if (config.hasPullRequestsEnabled === false) return [];
+ 	if (!config.prList) {
+ 		const repo = config.parentRepo ?? config.repository;
+ 		let username = config.renovateUsername;
+@@ -572,6 +578,7 @@
+ 	return config.prList;
+ }
+ async function findPr({ branchName, prTitle, state = "all", includeOtherAuthors }) {
++	if (config.hasPullRequestsEnabled === false) return null;
+ 	logger.debug(`findPr(${branchName}, ${prTitle}, ${state})`);
+ 	if (includeOtherAuthors) {
+ 		const repo = config.parentRepo ?? config.repository;
+@@ -886,6 +893,8 @@
+ 	logger.debug("Issue pinned");
+ }
+ async function ensureIssue({ title, reuseTitle, body: rawBody, labels, once = false, shouldReOpen = true, shouldPin = false }) {
++	// Never create or reopen issues, including dashboards and configuration errors
++	return null;
+ 	logger.debug(`ensureIssue(${title})`);
+ 	/* v8 ignore next -- specs initialize repos with issues enabled */
+ 	if (config.hasIssuesEnabled === false) {
+@@ -1195,6 +1204,9 @@
+ 	}
+ }
+ async function createPr({ sourceBranch, targetBranch, prTitle: title, prBody: rawBody, labels, draftPR = false, platformPrOptions, milestone }) {
++	// Never create PRs, including onboarding, security updates, or automerge fallbacks
++	// A rejected master push must fail instead of creating a PR under any circumstances
++	throw new Error("pull-requests-forbidden");
+ 	const body = sanitize(rawBody);
+ 	const base = targetBranch;
+ 	const head = `${config.repository.split("/")[0]}:${sourceBranch}`;
+diff --git a/dist/util/git/index.js b/dist/util/git/index.js
+--- a/dist/util/git/index.js
++++ b/dist/util/git/index.js
+@@ -621,6 +621,8 @@
+ 	}
+ }
+ async function forcePushToRemote(branchName, remote) {
++	// Only fast-forward commits on master may be published; force pushes are forbidden
++	throw new Error("force-push-forbidden");
+ 	try {
+ 		const pushLog = await git.push([
+ 			remote,
+@@ -810,6 +812,8 @@
+ 	return result;
+ }
+ async function deleteBranch(branchName) {
++	// Never change remote branches during cleanup; staging branches exist only locally
++	if (!isVirtualBranch(branchName)) return;
+ 	await syncGit();
+ 	if (isVirtualBranch(branchName)) {
+ 		const ref = remoteBranchRef(branchName);
+@@ -889,6 +893,8 @@
+ 	}
+ }
+ async function mergeBranch(branchName) {
++	// Never push another base branch or rewrite master history
++	if (config.currentBranch !== "master" || !isVirtualBranch(branchName)) throw new Error("master-commits-only");
+ 	let status;
+ 	try {
+ 		await syncGit();
+@@ -909,6 +915,9 @@
+ 		await gitRetry(() => git.push("origin", config.currentBranch));
+ 		incLimitedValue("Commits");
+ 	} catch (err) {
++		// A rejected master push must not leak staged updates into the next branch
++		// Restore extraction's base, including renamed patches and Python pins
++		await git.reset(["--hard", config.currentBranchSha]);
+ 		logger.debug({
+ 			baseBranch: config.currentBranch,
+ 			baseSha: config.currentBranchSha,
+@@ -1102,7 +1111,13 @@
+ 	}
+ }
+ async function pushCommit({ sourceRef, targetRef, files, pushOptions }) {
++	// Dependency branches are local staging only; never publish them to GitHub
++	// Only mergeBranch may push new commits, and it must fast-forward master
+ 	await syncGit();
++	if (targetRef || !sourceRef.startsWith("renovate/")) throw new Error("dependency-branch-forbidden");
++	const commitSha = toLongCommitSha((await git.revparse(sourceRef)).trim());
++	await setVirtualBranch(sourceRef, sourceRef, commitSha);
++	return true;
+ 	logger.debug(`Pushing refSpec ${sourceRef}:${targetRef ?? sourceRef}`);
+ 	let result = false;
+ 	try {
+@@ -1183,6 +1198,8 @@
+ *
+ */
+ async function pushCommitToRenovateRef(commitSha, refName) {
++	// Never publish auxiliary refs or use API commits as an alternative to master
++	throw new Error("auxiliary-ref-forbidden");
+ 	const fullRefName = `refs/renovate/branches/${refName}`;
+ 	await git.raw([
+ 		"update-ref",
+diff --git a/dist/workers/repository/update/pr/index.js b/dist/workers/repository/update/pr/index.js
+--- a/dist/workers/repository/update/pr/index.js
++++ b/dist/workers/repository/update/pr/index.js
+@@ -71,6 +71,16 @@
+ 	}
+ }
+ async function ensurePr(prConfig) {
++	// This bot only adds commits on top of master and must never create any PRs
++	// Leave failed updates in the job logs, even when branch automerge cannot run
++	if (prConfig.forcePr || prConfig.artifactErrors?.length) {
++		logger.error({
++			artifactErrors: prConfig.artifactErrors,
++			branchAutomergeFailureMessage: prConfig.branchAutomergeFailureMessage
++		}, "Dependency update could not be automerged");
++		return { type: "without-pr", prBlockedBy: "Error" };
++	}
++	return { type: "without-pr", prBlockedBy: "BranchAutomerge" };
+ 	const config = { ...prConfig };
+ 	const filteredPrConfig = generatePrBodyFingerprintConfig(config);
+ 	const prBodyFingerprint = fingerprint(filteredPrConfig);

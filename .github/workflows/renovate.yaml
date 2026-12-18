@@ -1,0 +1,58 @@
+name: Renovate
+on:
+  schedule:
+    - cron: "37 0 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: &paths
+      - ".github/renovate.json"
+      - ".github/renovate/**"
+      - ".github/workflows/renovate.yaml"
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+concurrency:
+  group: renovate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Install and validate Renovate
+        working-directory: .github/renovate
+        run: |
+          bun install --frozen-lockfile
+          bun run validate
+      - name: Extract dependencies
+        working-directory: .github/renovate
+        env:
+          RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
+        run: bun run extract
+      - name: Install Actions lockfile support
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+      - name: Update dependencies on master
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          RENOVATE_CONFIG_FILE: .github/renovate/config.cjs
+          RENOVATE_EXIT_CODE_FOR_ERRORS: "true"
+          RENOVATE_REPOSITORIES: '["${{ github.repository }}"]'
+          # The built-in job token cannot update workflow files
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: |-
+          : "${RENOVATE_TOKEN:?Set the RENOVATE_TOKEN repository secret with contents and workflows write access}"
+          .github/renovate/node_modules/.bin/renovate

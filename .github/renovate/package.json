@@ -1,0 +1,15 @@
+{
+	"name": "eupkgs-renovate",
+	"private": true,
+	"devDependencies": {
+		"renovate": "45.43.1"
+	},
+	"trustedDependencies": ["re2"],
+	"patchedDependencies": {
+		"renovate@45.43.1": "patches/renovate@45.43.1.patch"
+	},
+	"scripts": {
+		"validate": "renovate-config-validator --strict config.cjs && renovate-config-validator --strict --no-global ../renovate.json",
+		"extract": "cd ../.. && LOG_LEVEL=warn RENOVATE_CONFIG_FILE=.github/renovate/config.cjs .github/renovate/node_modules/.bin/renovate --platform=local --dry-run=extract"
+	}
+}

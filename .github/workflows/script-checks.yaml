@@ -1,7 +1,7 @@
 name: TypeScript checks
 on:
   push:
-    branches: [master, "renovate/**"]
+    branches: [master]
     paths: &paths
       - "scripts/**"
       - "!scripts/build-packages.nix"
