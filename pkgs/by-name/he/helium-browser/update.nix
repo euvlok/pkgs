@@ -3,7 +3,6 @@
   coreutils,
   gh,
   jq,
-  nix,
   writeShellApplication,
 }:
 
@@ -14,7 +13,6 @@ writeShellApplication {
     coreutils
     gh
     jq
-    nix
   ];
 
   text = ''
@@ -24,54 +22,29 @@ writeShellApplication {
 
     source_tmp="$(mktemp ./source.json.XXXXXX)"
     trap 'rm -f "$source_tmp"' EXIT
-    cp source.json "$source_tmp"
 
     # Linux and macOS can publish stable releases at different times
-    for repo in helium-macos helium-linux; do
-      release="$(gh api "repos/imputnet/$repo/releases/latest")"
-      version="$(jq -er '.tag_name | select(test("^[0-9]+(\\.[0-9]+)+$"))' <<<"$release")"
-      if [[ "$repo" == helium-macos ]]; then
-        systems=(aarch64-darwin)
-      else
-        systems=(aarch64-linux x86_64-linux)
-      fi
-
-      for system in "''${systems[@]}"; do
-        case "$system" in
-        aarch64-darwin) asset="helium_''${version}_arm64-macos.dmg" ;;
-        aarch64-linux) asset="helium-''${version}-arm64_linux.tar.xz" ;;
-        x86_64-linux) asset="helium-''${version}-x86_64_linux.tar.xz" ;;
-        esac
-        asset_data="$(jq -er --arg asset "$asset" '
-          [.assets[] | select(.name == $asset)]
-          | select(length == 1) | .[0]
-        ' <<<"$release")"
-        url="$(jq -er '.browser_download_url | strings | select(length > 0)' <<<"$asset_data")"
-        if ! digest="$(jq -er '.digest | strings | select(test("^sha256:[a-f0-9]{64}$"))' <<<"$asset_data")"; then
-          echo "helium-browser: missing or invalid SHA-256 digest for $asset" >&2
-          exit 1
-        fi
-        hash="$(nix hash convert --hash-algo sha256 --from base16 --to sri "''${digest#sha256:}")"
-        current_version="$(jq -r --arg system "$system" '.platforms[$system].version' source.json)"
-        if [[ "$(printf '%s\n' "$current_version" "$version" | sort -V | tail -n1)" != "$version" ]]; then
-          echo "helium-browser: refusing to downgrade $system from $current_version to $version" >&2
-          exit 1
-        fi
-        if [[ "$(jq -r --arg system "$system" '.platforms[$system].url' source.json)" == "$url" ]]; then
-          if [[ "$(jq -r --arg system "$system" '.platforms[$system].hash' source.json)" != "$hash" ]]; then
-            echo "helium-browser: SHA-256 changed at the pinned URL for $system" >&2
-            exit 1
-          fi
-          echo "helium-browser: $system already up to date ($version)"
-          continue
-        fi
-        contents="$(jq --arg system "$system" --arg version "$version" --arg url "$url" --arg hash "$hash" \
-          '.platforms[$system] = {version: $version, url: $url, hash: $hash}' "$source_tmp")"
-        printf '%s\n' "$contents" >"$source_tmp"
-        echo "helium-browser: $system updated to $version"
-      done
-    done
-
+    mac="$(gh api repos/imputnet/helium-macos/releases/latest)"
+    linux="$(gh api repos/imputnet/helium-linux/releases/latest)"
+    jq -e --argjson mac "$mac" --argjson linux "$linux" '
+      def semver: split(".") | map(tonumber);
+      def update($release):
+        .version as $old | $release.tag_name as $version
+        | if ($version | test("^[0-9]+([.][0-9]+)+$") | not)
+          then error("invalid release version: " + $version)
+          elif ($version | semver) < ($old | semver)
+          then error("refusing to downgrade " + .url)
+          else . end
+        | (.url | split($old) | join($version)) as $url
+        | [$release.assets[] | select(.browser_download_url == $url)] as $assets
+        | if ($assets | length) != 1 or ($assets[0].digest // "" | test("^sha256:[a-f0-9]{64}$") | not)
+          then error("missing asset or SHA-256 digest: " + $url)
+          elif .url == $url and .hash != $assets[0].digest
+          then error("SHA-256 changed for " + $url)
+          else {version: $version, url: $url, hash: $assets[0].digest} end;
+      .platforms["aarch64-darwin"] |= update($mac)
+      | (.platforms["aarch64-linux"], .platforms["x86_64-linux"]) |= update($linux)
+    ' source.json >"$source_tmp"
     mv "$source_tmp" source.json
   '';
 }

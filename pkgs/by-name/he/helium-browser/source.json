@@ -3,17 +3,17 @@
     "aarch64-darwin": {
       "version": "0.23.4.1",
       "url": "https://github.com/imputnet/helium-macos/releases/download/0.23.4.1/helium_0.23.4.1_arm64-macos.dmg",
-      "hash": "sha256-WM+nPeldCg7oQ2gHl7qpOBm9guM9/0CiZhYvVQ74Uzc="
+      "hash": "sha256:58cfa73de95d0a0ee843680797baa93819bd82e33dff40a266162f550ef85337"
     },
     "aarch64-linux": {
       "version": "0.23.4.1",
       "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-arm64_linux.tar.xz",
-      "hash": "sha256-OnyFcFCY4c+exTlobpVKfqtKsaY5QC0fG9nlJBC7QQ8="
+      "hash": "sha256:3a7c85705098e1cf9ec539686e954a7eab4ab1a639402d1f1bd9e52410bb410f"
     },
     "x86_64-linux": {
       "version": "0.23.4.1",
       "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64_linux.tar.xz",
-      "hash": "sha256-Bez6BMWjKXBGFWr8y3LDli0hCPpG2VZjmeA6dj0/0/o="
+      "hash": "sha256:05ecfa04c5a3297046156afccb72c3962d2108fa46d9566399e03a763d3fd3fa"
     }
   }
 }
