@@ -14,6 +14,7 @@ jobs:
     permissions:
       contents: write # Push package and lockfile updates
     runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 90
     strategy:
       max-parallel: 1
       matrix:
@@ -23,52 +24,46 @@ jobs:
           - platform: darwin
             runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
         with:
+          # Pick up commits pushed by the previous platform
+          ref: ${{ github.ref }}
           persist-credentials: false
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           github-token: ''
       - name: Configure git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Sync latest branch state
-        run: git pull --rebase origin "$GITHUB_REF"
       - name: Update flake inputs
+        if: matrix.platform == 'linux'
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ github.token }}
         run: |
-          nix flake update
-          if ! git diff --quiet flake.lock; then
-            git add flake.lock
-            git commit -m "flake.lock: update"
-          fi
+          nix flake update --commit-lock-file \
+            --option commit-lock-file-summary 'flake.lock: update'
       - name: Update packages
-        uses: $/.github/actions/update-packages
-        with:
-          platform: ${{ matrix.platform }}
-      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: nix run --impure .#update -- all
+      - name: Push updates
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |-
-          set -euo pipefail
-
-          if git diff --quiet "refs/remotes/origin/$GITHUB_REF_NAME..HEAD"; then
-            printf "::notice::No commits to push\n"
+          START: ${{ steps.checkout.outputs.commit }}
+        run: |
+          if [[ $(git rev-parse HEAD) == "$START" ]]; then
+            echo '::notice::No commits to push'
             exit 0
           fi
 
-          for i in {1..5}; do
+          for attempt in {1..5}; do
             if git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin "HEAD:$GITHUB_REF"; then
-              printf "::notice::Successfully pushed changes on attempt %d\n" "$i"
               exit 0
             fi
-            printf "::warning::Push failed on attempt %d, retrying...\n" "$i"
+            if (( attempt == 5 )); then exit 1; fi
+            sleep $((5 * attempt))
             git pull --rebase origin "$GITHUB_REF"
-            sleep $((5 * i))
           done
-
-          printf "::error::Failed to push after 5 attempts\n"
-          exit 1
