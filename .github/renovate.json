@@ -1,0 +1,32 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["schedule:weekly"],
+	"enabledManagers": ["github-actions", "bun"],
+	"baseBranchPatterns": ["master"],
+	"automerge": true,
+	"automergeType": "branch",
+	"prCreation": "approval",
+	"vulnerabilityAlerts": { "prCreation": "approval" },
+	"internalChecksFilter": "strict",
+	"semanticCommits": "enabled",
+	"semanticCommitType": "deps",
+	"semanticCommitScope": null,
+	"packageRules": [
+		{
+			"matchManagers": ["github-actions"],
+			"groupName": "GitHub Actions",
+			"minimumReleaseAge": "7 days",
+			"pinDigests": false
+		},
+		{
+			"matchPackageNames": ["github/gh-actions-lock"],
+			"overrideDatasource": "github-tags",
+			"versioning": "regex:^verify/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+		},
+		{
+			"matchManagers": ["bun"],
+			"groupName": "script dependencies",
+			"rangeStrategy": "pin"
+		}
+	]
+}

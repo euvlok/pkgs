@@ -7,7 +7,7 @@ on:
         description: "Names separated by commas or spaces. Leave blank for the last commit or use 'all'."
         type: string
   push:
-    branches: [master]
+    branches: [master, "renovate/**"]
     paths: &paths
       - "flake.nix"
       - "flake.lock"
@@ -56,6 +56,10 @@ jobs:
 
       - name: Check flake outputs without building packages
         run: nix flake check --impure --no-build
+
+      - name: Verify the bundled updater before automerge
+        if: startsWith(github.ref, 'refs/heads/renovate/')
+        run: nix run --impure .#update -- --help
 
       - name: Select supported packages and local dependents
         id: plan
