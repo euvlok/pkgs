@@ -33,6 +33,7 @@ writeShellApplication {
     tmp=$(mktemp -d ./.update.XXXXXX)
     trap 'rm -rf "$tmp"' EXIT
     gh api 'repos/${repo}/${endpoint}' | jq -e --slurpfile pin ${pinFile} --arg pattern '${pattern}' '
+      def version: .tag_name | capture($pattern).version;
       def semver: split("-nightly.") | map(split(".") | map(tonumber));
       def digest($name):
         first(.assets[] | select(.name == $name) | .digest | strings
@@ -43,25 +44,29 @@ writeShellApplication {
       ${
         if searchReleases then
           ''
-            first(.[] | select(.draft == false)
-              | (.tag_name | capture($pattern).version) as $v
+            ([.[] | select(.draft == false${lib.optionalString (!nightly) " and .prerelease == false"})
+              | version as $v
               | [.assets[].name] as $available
               | select(all($pin[0] | .. | objects | .asset? // empty;
-                           (renamed($v) as $name | $available | index($name) != null))))
+                           (renamed($v) as $name | $available | index($name) != null)))]
+              | max_by(version | semver)
+              // error("no complete release matching \($pattern)"))
           ''
         else
           "."
       } as $release
-      | ($release.tag_name | capture($pattern).version) as $version
+      | ($release | version // error("unexpected release tag: \(.tag_name)")) as $version
       | $pin[0] | .version = $version
       | walk(if type == "object" and has("asset") then
                .asset |= renamed($version)
                | .sha256 = (.asset as $asset | $release | digest($asset))
              else . end)
       | if (.version | semver) < ($pin[0].version | semver) then error("refusing to downgrade")
-        elif .version == $pin[0].version and . != $pin[0] then error("release digest changed")
+        elif . == $pin[0] then halt
+        elif .version == $pin[0].version then error("release digest changed")
         else . end
     ' >"$tmp/${pinFile}"
+    [[ -s "$tmp/${pinFile}" ]] || exit 0
     ${beforeCommit}
     mv "$tmp/${pinFile}" ${pinFile}
   '';

@@ -94,19 +94,19 @@ stdenv.mkDerivation (finalAttrs: {
       callPackage ../../../github-release-update.nix {
         inherit repo;
         pname = "opencode";
+        # The same repository publishes separate process-daemon releases
+        searchReleases = true;
         # Upstream publishes generated schemas at mutable URLs, not in the archive
         extraInputs = [ curl ];
         beforeCommit = ''
           version=$(jq -r .version "$tmp/source.json")
-          if [[ $version != $(jq -r .version source.json) ]]; then
-            schema() {
-              curl -fsSL "$2" | jq -ce 'select(."$schema" and .type == "object")' >"$tmp/$1.json"
-            }
-            schema cli https://opencode.ai/v2/cli.json
-            schema config https://opencode.ai/config.json
-            schema theme "https://raw.githubusercontent.com/${repo}/v$version/services/site/public/v1/docs/theme.json"
-            mv "$tmp"/{cli,config,theme}.json schemas/
-          fi
+          schema() {
+            curl -fsSL "$2" | jq -ce 'select(."$schema" and .type == "object")' >"$tmp/$1.json"
+          }
+          schema cli https://opencode.ai/v2/cli.json
+          schema config https://opencode.ai/config.json
+          schema theme "https://raw.githubusercontent.com/${repo}/v$version/services/site/public/v1/docs/theme.json"
+          mv "$tmp"/{cli,config,theme}.json schemas/
         '';
       }
     );
