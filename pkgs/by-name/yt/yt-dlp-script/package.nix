@@ -11,16 +11,26 @@
   yt-dlp,
 }:
 let
-  runtimePath = lib.makeBinPath [
+  runtimeInputs = [
     coreutils
     ffmpeg-headless
     jq
     yt-dlp
   ];
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [
+      ./yt-dlp-script.sh
+      ./cli
+      ./media
+    ];
+  };
+  script = "${src}/yt-dlp-script.sh";
 in
 runCommand "yt-dlp-script-${yt-dlp.version}"
   {
-    version = yt-dlp.version;
+    inherit (yt-dlp) version;
+    buildInputs = runtimeInputs;
     nativeBuildInputs = [
       makeWrapper
       shellcheck
@@ -41,14 +51,13 @@ runCommand "yt-dlp-script-${yt-dlp.version}"
     };
   }
   ''
-    shellcheck ${./yt-dlp-script.sh} ${./yt-dlp-script-tests.sh}
-    YT_DLP_SCRIPT_PATH=${runtimePath} \
-      ${lib.getExe bashNonInteractive} ${./yt-dlp-script-tests.sh} ${./yt-dlp-script.sh}
+    shellcheck -ax ${script} ${./yt-dlp-script-tests.sh}
+    ${lib.getExe bashNonInteractive} ${./yt-dlp-script-tests.sh} ${script}
 
-    mkdir -p $out/bin
-    makeWrapper ${lib.getExe bashNonInteractive} $out/bin/yt-dlp-script \
-      --add-flags "${./yt-dlp-script.sh}" \
+    mkdir -p "$out/bin"
+    makeWrapper ${lib.getExe bashNonInteractive} "$out/bin/yt-dlp-script" \
+      --add-flag "${script}" \
       --set YT_DLP_SCRIPT_NAME "yt-dlp-script" \
-      --set YT_DLP_SCRIPT_PATH "${runtimePath}" \
-      --set SSL_CERT_FILE "${cacert}/etc/ssl/certs/ca-bundle.crt"
+      --prefix PATH : "${lib.makeBinPath runtimeInputs}" \
+      --set-default SSL_CERT_FILE "${cacert}/etc/ssl/certs/ca-bundle.crt"
   ''
