@@ -1,9 +1,9 @@
 {
   "platforms": {
     "aarch64-darwin": {
-      "version": "0.23.3.1",
-      "url": "https://github.com/imputnet/helium-macos/releases/download/0.23.3.1/helium_0.23.3.1_arm64-macos.dmg",
-      "hash": "sha256-JTebfbuRZbGmS/sUOHMWuFYq+Uext/6jQTu697QuQ6k="
+      "version": "0.23.4.1",
+      "url": "https://github.com/imputnet/helium-macos/releases/download/0.23.4.1/helium_0.23.4.1_arm64-macos.dmg",
+      "hash": "sha256-WM+nPeldCg7oQ2gHl7qpOBm9guM9/0CiZhYvVQ74Uzc="
     },
     "aarch64-linux": {
       "version": "0.23.4.1",
