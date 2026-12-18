@@ -4,9 +4,17 @@
   description = "EUVlok Packages - overlay for Nixpkgs";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.bunflake = {
+    url = "github:Cu3PO42/bunflake";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      bunflake,
+    }:
     let
       lib = nixpkgs.lib;
       systems = lib.systems.flakeExposed;
@@ -89,7 +97,7 @@
         system:
         let
           pkgs = self.legacyPackages.${system};
-          scripts = pkgs.callPackage ./scripts/build/package.nix { };
+          scripts = (pkgs.extend bunflake.overlays.default).callPackage ./scripts/build/package.nix { };
         in
         {
           update = {

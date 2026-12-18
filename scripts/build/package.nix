@@ -2,48 +2,12 @@
   lib,
   stdenvNoCC,
   bun,
-  cacert,
+  buildBunPackage,
+  importBunLock,
   git,
   nix,
-  writableTmpDirAsHomeHook,
 }:
-let
-  manifests = lib.fileset.toSource {
-    root = ../../.;
-    fileset = lib.fileset.unions [
-      ../../package.json
-      ../../bun.lock
-    ];
-  };
-  nodeModules = stdenvNoCC.mkDerivation {
-    pname = "eupkgs-scripts-node-modules";
-    version = "0.0.0";
-    src = manifests;
-    nativeBuildInputs = [
-      bun
-      cacert
-      writableTmpDirAsHomeHook
-    ];
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars;
-    dontConfigure = true;
-    dontFixup = true;
-    buildPhase = ''
-      runHook preBuild
-      bun install --production --frozen-lockfile --ignore-scripts --no-progress
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out"
-      cp -R node_modules "$out/node_modules"
-      runHook postInstall
-    '';
-    outputHash = "sha256-5fVPjgb8H1CZws+fs+fwKylYMxRcaLrvjEtweh78K4c=";
-    outputHashAlgo = "sha256";
-    outputHashMode = "recursive";
-  };
-in
-stdenvNoCC.mkDerivation {
+buildBunPackage {
   pname = "eupkgs-scripts";
   version = "0.0.0";
   src = lib.fileset.toSource {
@@ -54,14 +18,12 @@ stdenvNoCC.mkDerivation {
       (lib.fileset.fileFilter (file: file.hasExt "ts" || file.hasExt "nix") ../.)
     ];
   };
-  nativeBuildInputs = [ bun ];
-  dontConfigure = true;
-  buildPhase = ''
-    runHook preBuild
-    ln -s ${nodeModules}/node_modules node_modules
-    bun run build
-    runHook postBuild
-  '';
+  # Renovate updates bun.lock; use its individual integrity hashes directly
+  bunDeps = importBunLock { src = ../../.; };
+  bunInstallFlags = [
+    "--production"
+    "--omit=peer"
+  ];
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/share/eupkgs" "$out/bin"
