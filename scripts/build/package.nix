@@ -66,7 +66,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p "$out/share/eupkgs" "$out/bin"
     cp -R dist/. "$out/share/eupkgs/"
-    for command in update status gen-pkg-table changed-packages build-packages; do
+    for command in update status gen-pkg-table; do
       cat > "$out/bin/$command" <<SCRIPT
     #!${stdenvNoCC.shell}
     export PATH="${

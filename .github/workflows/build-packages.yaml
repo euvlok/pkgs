@@ -4,108 +4,88 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "Package names to build, separated by commas or whitespace. Use 'all' explicitly for a full build."
-        required: false
-        default: ""
+        description: "Names separated by commas or spaces. Leave blank for the last commit or use 'all'."
+        type: string
   push:
     branches: [master]
-    paths:
+    paths: &paths
       - "flake.nix"
       - "flake.lock"
       - "default.nix"
       - "scripts/**"
       - "package.json"
       - "bun.lock"
-      - ".github/actions/setup-bun/**"
       - "pkgs/**"
       - ".github/workflows/build-packages.yaml"
   pull_request:
-    paths:
-      - "flake.nix"
-      - "flake.lock"
-      - "default.nix"
-      - "scripts/**"
-      - "package.json"
-      - "bun.lock"
-      - ".github/actions/setup-bun/**"
-      - "pkgs/**"
-      - ".github/workflows/build-packages.yaml"
+    paths: *paths
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-packages-${{ github.ref }}
+  group: build-packages-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
-  detect-packages:
-    name: Detect changed packages
-    runs-on: ubuntu-latest
-    outputs:
-      packages: ${{ steps.detect.outputs.packages }}
-      has_packages: ${{ steps.detect.outputs.has_packages }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: $/.github/actions/setup-bun
-
-      - name: Detect packages
-        id: detect
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          PACKAGES: ${{ github.event.inputs.packages || '' }}
-        run: bun ./scripts/changed-packages/changed-packages.ts --packages "$PACKAGES"
-
   flake-check:
     name: Check flake evaluation
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # PRs compare the tested merge commit to its base parent
+          fetch-depth: ${{ github.event_name != 'push' && 2 || 0 }}
 
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Find changed package files
+        if: ${{ !inputs.packages }}
+        id: changes
+        uses: dorny/paths-filter@v4.0.3
+        with:
+          token: ''
+          base: ${{ github.event.pull_request.base.sha || github.ref }}
+          list-files: json
+          filters: |
+            packages: 'pkgs/by-name/*/*/**'
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
       - name: Check flake outputs without building packages
         run: nix flake check --impure --no-build
 
+      - name: Select supported packages and local dependents
+        id: plan
+        if: inputs.packages || steps.changes.outputs.packages == 'true'
+        env:
+          CHANGED_FILES: ${{ steps.changes.outputs.packages_files || '[]' }}
+          PACKAGES: ${{ inputs.packages }}
+          NIXPKGS_ALLOW_UNFREE: "1"
+        run: |
+          builds=$(nix eval --impure --json --file scripts/build-packages.nix matrix)
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
+
   build-packages:
     name: Build Packages (${{ matrix.platform }})
-    needs: detect-packages
-    if: needs.detect-packages.outputs.has_packages == 'true'
-    runs-on: ${{ matrix.runs-on }}
+    needs: flake-check
+    if: needs.flake-check.outputs.builds && needs.flake-check.outputs.builds != '[]'
+    runs-on: ${{ matrix.platform == 'darwin' && 'macos-latest' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: linux
-            runs-on: ubuntu-latest
-          - platform: darwin
-            runs-on: macos-latest
-
+        include: ${{ fromJSON(needs.flake-check.outputs.builds) }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-
-      - uses: $/.github/actions/setup-bun
-
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - name: Build selected by-name packages
-        shell: bash
         env:
           NIXPKGS_ALLOW_UNFREE: "1"
-          PACKAGES_JSON: ${{ needs.detect-packages.outputs.packages }}
-        run: bun ./scripts/build-packages/build-packages.ts
+          PACKAGES_JSON: ${{ toJSON(matrix.packages) }}
+        run: |
+          nix build --impure --keep-going --print-build-logs --no-link \
+            --file scripts/build-packages.nix packages

@@ -3,13 +3,7 @@ import { rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "../..");
-const commands = [
-	"update",
-	"status",
-	"gen-pkg-table",
-	"changed-packages",
-	"build-packages",
-];
+const commands = ["update", "status", "gen-pkg-table"];
 const outdir = join(root, "dist");
 rmSync(outdir, { recursive: true, force: true });
 const result = await Bun.build({
