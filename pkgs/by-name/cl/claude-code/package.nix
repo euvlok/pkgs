@@ -2,12 +2,13 @@
   callPackage,
   claude-code,
   lib,
+  forUpdate ? false,
 }:
 let
   manifest = lib.importJSON ./source.json;
   upstreamVersion = manifest.version;
   baseClaudeCode =
-    if lib.versionOlder claude-code.version upstreamVersion then
+    if forUpdate || lib.versionOlder claude-code.version upstreamVersion then
       claude-code.override { inherit manifest; }
     else
       claude-code;
