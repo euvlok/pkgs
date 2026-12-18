@@ -9,9 +9,23 @@
       "asset": "omp-linux-arm64",
       "sha256": "72fb23721a093fe9c80c99f75348f9e1360866f940bc12b8286a6671dfdd1422"
     },
+    "x86_64-darwin": {
+      "asset": "omp-darwin-x64",
+      "sha256": "6722849b9e02bb5928228b3370ef34bcddd448fa9818b804b3ccb0ad5b58d23a"
+    },
     "x86_64-linux": {
       "asset": "omp-linux-x64",
       "sha256": "785fbbe9463831d1e5848def84c1f14d5170698347b7f0bb68900c063fcb3c19"
+    }
+  },
+  "musl": {
+    "aarch64-linux": {
+      "asset": "omp-linux-musl-arm64",
+      "sha256": "1b79e5fbfdb32e717db992144b8b70872602927e4fc8b269b55d1e216ac4c48a"
+    },
+    "x86_64-linux": {
+      "asset": "omp-linux-musl-x64",
+      "sha256": "f83cfdd0c9e9fc5dbbe5418db167f3b7111bf334fe9f46eedf6118058c2e47e4"
     }
   }
 }
