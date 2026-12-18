@@ -65,7 +65,11 @@ baseYtDlp.overrideAttrs (
     };
   }
   // {
-    patches = (prevAttrs.patches or [ ]) ++ [ ./prefer-matching-gnome-keyring-application.patch ];
+    # nix-update's merged-patch probe only produces `out`, not Python's
+    # extra outputs. The pin file owns no patches; check them at build time
+    patches = lib.optionals (!forUpdate) (
+      (prevAttrs.patches or [ ]) ++ [ ./prefer-matching-gnome-keyring-application.patch ]
+    );
     passthru = (prevAttrs.passthru or { }) // {
       updateScript = nix-update-script {
         extraArgs = [
