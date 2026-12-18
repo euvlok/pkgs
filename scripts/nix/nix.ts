@@ -1,4 +1,5 @@
-import { writeFileSync } from "node:fs";
+import { mkdtempDisposableSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
 	type GenericSchema,
@@ -8,7 +9,7 @@ import {
 	pipe,
 	string,
 } from "valibot";
-import { run, withTempDir } from "../process/process";
+import { run } from "../process/process";
 import { REPO_ROOT } from "../repository/repository";
 import packageSetFile from "../update/package-set.nix" with { type: "file" };
 import { nixPath, nixString } from "./syntax";
@@ -74,12 +75,11 @@ export function pkgWrapper<T>(
 	nixFile: string,
 	action: (wrapper: string) => T,
 ): T {
-	return withTempDir("nix-update-", (dir) => {
-		const wrapper = join(dir, "wrapper.nix");
-		writeFileSync(
-			wrapper,
-			`{ }: import ${nixPath(resolve(import.meta.dir, packageSetFile))} { repoRoot = ${nixString(REPO_ROOT)}; nixFile = ${nixString(nixFile)}; }\n`,
-		);
-		return action(wrapper);
-	});
+	using dir = mkdtempDisposableSync(join(tmpdir(), "nix-update-"));
+	const wrapper = join(dir.path, "wrapper.nix");
+	writeFileSync(
+		wrapper,
+		`{ }: import ${nixPath(resolve(import.meta.dir, packageSetFile))} { repoRoot = ${nixString(REPO_ROOT)}; nixFile = ${nixString(nixFile)}; }\n`,
+	);
+	return action(wrapper);
 }

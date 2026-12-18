@@ -1,7 +1,7 @@
 import { basename } from "node:path";
-import { ExitError, run } from "../process/process";
+import * as Result from "effect/Result";
+import { run } from "../process/process";
 import { REPO_ROOT } from "../repository/repository";
-import { logError } from "./log";
 import { type Metadata, slug } from "./metadata";
 
 export function runUpdateScript(
@@ -10,7 +10,7 @@ export function runUpdateScript(
 	meta: Metadata,
 	version?: string,
 	subpackages: string[] = [],
-): void {
+): Result.Result<void, string> {
 	const nixUpdate = basename(meta.command[0] ?? "") === "nix-update";
 	const args: string[] = [];
 	if (nixUpdate) {
@@ -43,13 +43,10 @@ export function runUpdateScript(
 			capture: true,
 		},
 	);
-	if (build.returncode !== 0) {
-		logError(
+	if (build.returncode !== 0)
+		return Result.fail(
 			`Could not build updater for ${slug(meta)}:\n${build.stderr}`,
-			nixFile,
 		);
-		throw new ExitError();
-	}
 	const result = run([build.stdout.trim(), ...args], {
 		cwd: REPO_ROOT,
 		envExtra: {
@@ -63,8 +60,7 @@ export function runUpdateScript(
 			UPDATE_NIX_FLAKE: "0",
 		},
 	});
-	if (result.returncode !== 0) {
-		logError(`Update failed for ${slug(meta)}`, nixFile);
-		throw new ExitError();
-	}
+	return result.returncode === 0
+		? Result.void
+		: Result.fail(`Update failed for ${slug(meta)}`);
 }

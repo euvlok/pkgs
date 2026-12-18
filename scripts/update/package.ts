@@ -1,39 +1,45 @@
 import { realpathSync } from "node:fs";
 import { basename, dirname } from "node:path";
-import { ghaGroup, ghaSummary } from "../github-actions/github-actions";
+import { debug, notice, summary } from "@actions/core";
+import * as Result from "effect/Result";
 import { nixCurrentSystem, nixEval, pkgWrapper } from "../nix/nix";
 import { nixPath } from "../nix/syntax";
 import { run } from "../process/process";
 import { REPO_ROOT } from "../repository/repository";
 import { runUpdateScript } from "./execution";
-import { logInfo, logNotice } from "./log";
 import { extractMetadata, type Metadata, slug } from "./metadata";
 
-export function writePkgSummary(
+function writePkgSummary(
 	nixFile: string,
 	meta: Metadata,
 	version?: string,
 ): void {
-	ghaSummary(
-		`### ${basename(dirname(nixFile))}\n- Repository: \`${slug(meta)}\`\n${version === undefined ? "" : `- Version: \`${version}\`\n`}- File: \`${nixFile}\`\n`,
-	);
+	if (!process.env.GITHUB_STEP_SUMMARY) return;
+	const items = [`Repository: ${slug(meta)}`];
+	if (version !== undefined) items.push(`Version: ${version}`);
+	items.push(`File: ${nixFile}`);
+	summary
+		.addHeading(Bun.escapeHTML(basename(dirname(nixFile))), 3)
+		.addList(items.map((item) => Bun.escapeHTML(item)));
 }
 
 export function updateOne(
 	nixFile: string,
 	version?: string,
 	subpackages: string[] = [],
-): void {
+): Result.Result<void, string> {
 	const absolute = realpathSync(nixFile);
-	ghaGroup(`Package update: ${nixFile}`, () => {
-		pkgWrapper(absolute, (wrapper) => {
-			const meta = extractMetadata(wrapper);
-			logInfo(`Updating '${absolute}' for ${slug(meta)}...`);
-			logNotice(`Updating ${slug(meta)}`, absolute);
-			runUpdateScript(absolute, wrapper, meta, version, subpackages);
-			writePkgSummary(absolute, meta, version);
-		});
-		logNotice("Package update completed successfully!");
+	return pkgWrapper(absolute, (wrapper) => {
+		const meta = extractMetadata(wrapper);
+		debug(`Updating '${absolute}' for ${slug(meta)}...`);
+		notice(`Updating ${slug(meta)}`, { file: absolute });
+		return Result.tap(
+			runUpdateScript(absolute, wrapper, meta, version, subpackages),
+			() => {
+				writePkgSummary(absolute, meta, version);
+				notice("Package update completed successfully!");
+			},
+		);
 	});
 }
 

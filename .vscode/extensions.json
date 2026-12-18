@@ -2,7 +2,6 @@
 	"recommendations": [
 		"jnoortheen.nix-ide",
 		"rust-lang.rust-analyzer",
-		"biomejs.biome",
-		"typescriptteam.native-preview"
+		"biomejs.biome"
 	]
 }

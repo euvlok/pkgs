@@ -1,8 +1,11 @@
 #!/usr/bin/env bun
 import { accessSync, constants, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { error, group, summary } from "@actions/core";
 import { buildApplication, buildCommand, buildRouteMap } from "@stricli/core";
+import * as Result from "effect/Result";
 import { cliConfig, runCli } from "../cli/cli";
+import { ExitError } from "../process/process";
 import { BY_NAME } from "../repository/repository";
 import { cmdAll } from "./all";
 import { updateOne } from "./package";
@@ -23,7 +26,15 @@ function readableFile(input: string): string {
 
 const pkgCommand = buildCommand({
 	func: (flags: { version?: string; subpackage?: string[] }, nixFile: string) =>
-		updateOne(nixFile, flags.version, flags.subpackage),
+		group(`Package update: ${nixFile}`, async () =>
+			Result.getOrThrowWith(
+				updateOne(nixFile, flags.version, flags.subpackage),
+				(message) => {
+					error(message, { file: nixFile });
+					return new ExitError();
+				},
+			),
+		),
 	parameters: {
 		flags: {
 			version: versionFlag,
@@ -67,7 +78,7 @@ const allCommand = buildCommand({
 	},
 });
 
-if (import.meta.main)
+if (import.meta.main) {
 	await runCli(
 		buildApplication(
 			buildRouteMap({
@@ -77,3 +88,5 @@ if (import.meta.main)
 			cliConfig("update"),
 		),
 	);
+	if (!summary.isEmptyBuffer()) await summary.write();
+}

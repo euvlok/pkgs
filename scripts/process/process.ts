@@ -1,7 +1,3 @@
-import { mkdtempDisposableSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 export class ExitError extends Error {
 	readonly exitCode: number;
 	constructor(exitCode = 1) {
@@ -44,13 +40,4 @@ export function run(cmd: string[], options: RunOptions = {}): RunResult {
 		);
 	}
 	return output;
-}
-
-export function withTempDir<T>(
-	prefix: string,
-	action: (dir: string) => T,
-	root = tmpdir(),
-): T {
-	using dir = mkdtempDisposableSync(join(root, prefix));
-	return action(dir.path);
 }

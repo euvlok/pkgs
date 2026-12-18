@@ -1,4 +1,4 @@
-import { gha } from "../github-actions/github-actions";
+import { error } from "@actions/core";
 import { ExitError, run } from "../process/process";
 import { REPO_ROOT } from "../repository/repository";
 
@@ -14,8 +14,7 @@ export function dirtyPaths(path: string): string[] {
 export function requireCleanWorktree(): void {
 	const dirty = dirtyPaths(REPO_ROOT);
 	if (!dirty.length) return;
-	gha(
-		"error",
+	error(
 		`Refusing to update a dirty worktree; commit or stash these paths first:\n${dirty.join("\n")}`,
 	);
 	throw new ExitError();

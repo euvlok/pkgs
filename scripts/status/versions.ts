@@ -33,10 +33,12 @@ export function comparePins(
 	rows: [string, string, string][],
 ): Record<string, number> {
 	const pairs = rows
+		.values()
 		.filter(
 			([, pin, upstream]) => pin !== "<none>" && upstream && upstream !== "?",
 		)
-		.map(([name, pin, upstream]) => ({ name, pin, upstream }));
+		.map(([name, pin, upstream]) => ({ name, pin, upstream }))
+		.toArray();
 	if (!pairs.length) return {};
 	return nixEvalJson(
 		`let pairs = builtins.fromJSON ${nixString(JSON.stringify(pairs))}; in builtins.listToAttrs (map (p: { name = p.name; value = builtins.compareVersions p.pin p.upstream; }) pairs)`,
