@@ -1,3 +1,17 @@
 {
-	"version": "llvmPackages_23.lldb"
+  "version": "23.1.5",
+  "platforms": {
+    "aarch64-darwin": {
+      "asset": "LLVM-23.1.5-macOS-ARM64.tar.zst",
+      "sha256": "503de30ef90311e0b143623801b19af2250adac6d69faed65ad0051170202e3b"
+    },
+    "aarch64-linux": {
+      "asset": "LLVM-23.1.5-Linux-ARM64.tar.zst",
+      "sha256": "830ceb70edf63849ce66e97bf85310a3bf2bdd04c860a9f2fa4ef1560e290cef"
+    },
+    "x86_64-linux": {
+      "asset": "LLVM-23.1.5-Linux-X64.tar.zst",
+      "sha256": "c3107384835f788768f614db610e87fba7077f125ca950eb02a78bab0a308065"
+    }
+  }
 }
