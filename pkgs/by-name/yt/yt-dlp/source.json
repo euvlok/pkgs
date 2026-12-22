@@ -1,7 +1,7 @@
 {
 	"version": "2026.12.12-unstable-2026-12-22",
-	"rev": "eee74f0b0f7db58d5c22860ace9a4bce8435f1c2",
-	"srcHash": "sha256-FjL5vs1O1wxSmMDlVy3rzejEmph7x8TejmQwjymIG8U=",
+	"rev": "525b8ebc637f3b8c85172755d6a606bd741b4080",
+	"srcHash": "sha256-hNnIQ5vJqG0yae9n0wHZsQqxk/+X9rCEq0GVtydjU70=",
 	"ejs": {
 		"version": "0.9.0",
 		"srcHash": "sha256-FcPmzfDM+mkxAxY4+MsMjgelQdb33z81351pNeBFKaM=",
