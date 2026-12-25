@@ -1,34 +1,34 @@
 {
-  "version": "0.1.18-nightly.20261224.6746",
+  "version": "0.1.18-nightly.20261225.6761",
   "platforms": {
     "aarch64-darwin": {
       "cli": {
-        "asset": "t3-0.1.18-nightly.20261224.6746-darwin-arm64.tar.gz",
-        "sha256": "3d1f5ee37cf0d2aab2e7fc6367ae7ec2a611d84d9c68e9ca2acf2826e84b1ad2"
+        "asset": "t3-0.1.18-nightly.20261225.6761-darwin-arm64.tar.gz",
+        "sha256": "d16b6e0ba13804dba2d1707c228aa65fa9ccb37829acfbdf7abf86b809611bfe"
       },
       "desktop": {
-        "asset": "T3-Code-0.1.18-nightly.20261224.6746-arm64.zip",
-        "sha256": "e7970692cd6d763d1b8589782a74c378f8bcbdf842d52d6f8b5e7014d52d85c0"
+        "asset": "T3-Code-0.1.18-nightly.20261225.6761-arm64.zip",
+        "sha256": "697dc43414fa98cd89fdf902281c6dd303f9da9e09fd087c9da9d75d038988d5"
       }
     },
     "aarch64-linux": {
       "cli": {
-        "asset": "t3-0.1.18-nightly.20261224.6746-linux-arm64.tar.gz",
-        "sha256": "a13cd060443f7fe216ab35c45f3a1f463e4609959b9fc5d3a6ca0d736495b4e3"
+        "asset": "t3-0.1.18-nightly.20261225.6761-linux-arm64.tar.gz",
+        "sha256": "c63323ac17f58c55b66757afab3ae8fa9efc1e88dd3844bc24f2bea7aa0e0196"
       },
       "desktop": {
-        "asset": "T3-Code-0.1.18-nightly.20261224.6746-arm64.deb",
-        "sha256": "7fd6e713de698795ddb411853c28149e18c28e36cef670f115d2fbdc2f8734a1"
+        "asset": "T3-Code-0.1.18-nightly.20261225.6761-arm64.deb",
+        "sha256": "dee4865da4e96af2c5351a2c72cb0fe146a1db43e09b6317dfd18ec2763cd425"
       }
     },
     "x86_64-linux": {
       "cli": {
-        "asset": "t3-0.1.18-nightly.20261224.6746-linux-x64.tar.gz",
-        "sha256": "f28c6c4791ce3cbe6eccc7874ba88c4fffd91ad997a5c245289dde392b3c48e9"
+        "asset": "t3-0.1.18-nightly.20261225.6761-linux-x64.tar.gz",
+        "sha256": "cc27a6461cf75438a0c411a1da96a1e5b53ead4535aa5bc51d5ec99c4bb230f1"
       },
       "desktop": {
-        "asset": "T3-Code-0.1.18-nightly.20261224.6746-amd64.deb",
-        "sha256": "bce8c408de0bced9689db5fb0f62a4ce729a0e4921b700b79224d2c66a024c17"
+        "asset": "T3-Code-0.1.18-nightly.20261225.6761-amd64.deb",
+        "sha256": "b135ce09e65fecd3def3940b5f466ccf9f23b6025f6f06ff071138a0d40106f1"
       }
     }
   }
