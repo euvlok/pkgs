@@ -1,31 +1,31 @@
 {
-  "version": "19.8.16",
+  "version": "19.9.0",
   "platforms": {
     "aarch64-darwin": {
       "asset": "omp-darwin-arm64",
-      "sha256": "468934bbc7aa877ecf4b0a080782631325fd17e8eb0cf8f3080046b23f981b2d"
+      "sha256": "6e0f56d78081aedd269e9fe80fa2e21b8729c9a175b21eba3071db4ff8c451eb"
     },
     "aarch64-linux": {
       "asset": "omp-linux-arm64",
-      "sha256": "be61766ad3cb4ec9f4d231571cd60f9ff1d95e089d2992737ab8efe1177fe485"
+      "sha256": "7fddf0afd244832e5320b4007c00464dd5648f1b217579058163006ec5548524"
     },
     "x86_64-darwin": {
       "asset": "omp-darwin-x64",
-      "sha256": "467322cbff0e313297235a64459429386fbcecce8c5f85afd1ffaabf2c33b31d"
+      "sha256": "08ec2dd629020529fc50014edf8bd663bd8c37272c1a91986c1b8a5cec4bea01"
     },
     "x86_64-linux": {
       "asset": "omp-linux-x64",
-      "sha256": "98a41b919cf47957d8b69bc08b4616ba3ff1263cb2c54162da6b562f32e358f7"
+      "sha256": "567e8faef49761125e8ac6e0e6c02b299c2ca38d9d696f151d130da4d577d142"
     }
   },
   "musl": {
     "aarch64-linux": {
       "asset": "omp-linux-musl-arm64",
-      "sha256": "0646b942c046edb43e4660a54023c3923a12ad76460fa8319608ee25d62bcd66"
+      "sha256": "6611ffe320826a49ea269c97ecc953b1dc36b295a1ec8a8e9f909d3a7c252b88"
     },
     "x86_64-linux": {
       "asset": "omp-linux-musl-x64",
-      "sha256": "9bda1817fe4cf6232c958a7b9c73f36086b84dfff8430795ea2b3db4ce11f2a9"
+      "sha256": "793443819ea7362aaa9b7a9fec4f4664984a0f54768e49f9c655716c631aa454"
     }
   }
 }
